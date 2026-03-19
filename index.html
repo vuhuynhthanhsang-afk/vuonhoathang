@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🌸 Vườn Hoa Chăm Chỉ 🌸</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'Baloo 2', cursive; overflow-x: hidden; }
+
+/* Pastel gradient background */
+.app-bg {
+  background: linear-gradient(180deg, #e0f7fa 0%, #f3e5f5 40%, #fff9c4 70%, #e8f5e9 100%);
+  min-height: 100%;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Floating clouds */
+@keyframes floatCloud {
+  0% { transform: translateX(-120px); }
+  100% { transform: translateX(calc(100vw + 120px)); }
+}
+.cloud {
+  position: fixed;
+  top: 30px;
+  font-size: 50px;
+  opacity: 0.5;
+  animation: floatCloud 25s linear infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+.cloud:nth-child(2) { top: 80px; font-size: 40px; animation-duration: 35s; animation-delay: 5s; opacity: 0.4; }
+.cloud:nth-child(3) { top: 55px; font-size: 35px; animation-duration: 30s; animation-delay: 12s; opacity: 0.35; }
+
+/* Floating butterflies */
+@keyframes flyButterfly {
+  0% { transform: translate(0,0) rotate(0deg); }
+  25% { transform: translate(60px,-30px) rotate(10deg); }
+  50% { transform: translate(120px, 10px) rotate(-5deg); }
+  75% { transform: translate(60px, 40px) rotate(8deg); }
+  100% { transform: translate(0,0) rotate(0deg); }
+}
+.butterfly {
+  position: fixed;
+  font-size: 28px;
+  animation: flyButterfly 8s ease-in-out infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Floating bees */
+@keyframes flyBee {
+  0% { transform: translate(0,0); }
+  33% { transform: translate(-40px, -20px); }
+  66% { transform: translate(30px, 25px); }
+  100% { transform: translate(0,0); }
+}
+.bee {
+  position: fixed;
+  font-size: 24px;
+  animation: flyBee 6s ease-in-out infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Flower rain animation */
+@keyframes flowerFall {
+  0% { transform: translateY(-40px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100%) rotate(360deg); opacity: 0; }
+}
+.flower-particle {
+  position: fixed;
+  font-size: 22px;
+  pointer-events: none;
+  z-index: 999;
+  animation: flowerFall 2.5s ease-in forwards;
+}
+
+/* Student card */
+.student-card {
+  background: white;
+  border-radius: 18px;
+  padding: 10px 6px 8px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  border: 2px solid transparent;
+}
+.student-card:hover {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.13);
+}
+.student-card.top3 { border-color: #ffd700; background: linear-gradient(135deg, #fffde7, #fff8e1); }
+
+.chibi-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  margin: 0 auto 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+  position: relative;
+}
+.chibi-male { background: linear-gradient(135deg, #bbdefb, #90caf9); }
+.chibi-female { background: linear-gradient(135deg, #f8bbd0, #f48fb1); }
+
+.flower-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e91e63;
+}
+
+/* Popup / Modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal-box {
+  background: white;
+  border-radius: 24px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90%;
+  overflow-y: auto;
+  padding: 24px 20px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  position: relative;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 14px;
+  background: #f44336; color: white;
+  border: none; border-radius: 50%;
+  width: 32px; height: 32px;
+  font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Checkbox styling */
+.criteria-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: #f3e5f5;
+  border-radius: 12px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+.criteria-item:nth-child(even) { background: #e8f5e9; }
+.criteria-item input[type="checkbox"] {
+  width: 22px; height: 22px;
+  accent-color: #e91e63;
+  flex-shrink: 0;
+}
+
+/* Top banner */
+.top-banner {
+  background: linear-gradient(135deg, #fff176, #ffcc02);
+  border-radius: 20px;
+  padding: 16px;
+  margin: 12px 16px;
+  box-shadow: 0 4px 15px rgba(255,193,7,0.3);
+}
+
+/* Teacher panel */
+.teacher-section {
+  background: #fff;
+  border-radius: 20px;
+  padding: 20px 16px;
+  margin: 12px 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+/* Button styles */
+.btn-primary {
+  background: linear-gradient(135deg, #e91e63, #f06292);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 10px 20px;
+  font-family: 'Baloo 2', cursive;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-primary:hover { transform: scale(1.03); box-shadow: 0 4px 15px rgba(233,30,99,0.35); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  background: linear-gradient(135deg, #42a5f5, #64b5f6);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 8px 16px;
+  font-family: 'Baloo 2', cursive;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.btn-secondary:hover { transform: scale(1.03); }
+
+.btn-green {
+  background: linear-gradient(135deg, #66bb6a, #81c784);
+  color: white; border: none; border-radius: 14px;
+  padding: 8px 16px; font-family: 'Baloo 2', cursive;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+.btn-warn {
+  background: linear-gradient(135deg, #ffa726, #ffb74d);
+  color: white; border: none; border-radius: 14px;
+  padding: 8px 16px; font-family: 'Baloo 2', cursive;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+/* Toast notification */
+.toast-msg {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: #333; color: #fff; padding: 10px 24px;
+  border-radius: 30px; font-size: 14px; font-weight: 600;
+  z-index: 9999; opacity: 0; transition: opacity 0.3s;
+  pointer-events: none; text-align: center; max-width: 90%;
+}
+.toast-msg.show { opacity: 1; }
+
+/* Music button */
+.music-btn {
+  position: fixed; bottom: 16px; right: 16px;
+  background: linear-gradient(135deg, #ab47bc, #ce93d8);
+  color: white; border: none; border-radius: 50%;
+  width: 48px; height: 48px; font-size: 22px;
+  cursor: pointer; z-index: 50;
+  box-shadow: 0 4px 15px rgba(171,71,188,0.4);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Pulse animation for top students */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(255,215,0,0.4); }
+  50% { box-shadow: 0 0 20px rgba(255,215,0,0.8); }
+}
+.student-card.top3 { animation: pulse-glow 2s ease-in-out infinite; }
+
+/* Locked day indicator */
+.locked-badge {
+  display: inline-block;
+  background: #ef5350;
+  color: white;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  margin-left: 4px;
+}
+
+/* Chart container */
+.chart-container { max-width: 100%; margin: 12px 0; }
+
+/* Certificate styling */
+.cert-canvas {
+  border: 3px solid #ffd700;
+  border-radius: 12px;
+  max-width: 100%;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ce93d8; border-radius: 10px; }
+
+/* Tab buttons */
+.tab-btn {
+  padding: 6px 14px; border-radius: 20px; border: 2px solid #ce93d8;
+  background: white; color: #7b1fa2; font-family: 'Baloo 2', cursive;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.tab-btn.active { background: #ce93d8; color: white; }
+
+/* Inline confirm */
+.inline-confirm {
+  display: inline-flex; gap: 6px; align-items: center;
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="app-bg" id="appRoot">
+   <!-- Decorative elements -->
+   <div class="cloud">
+    ☁️
+   </div>
+   <div class="cloud">
+    ☁️
+   </div>
+   <div class="cloud">
+    ⛅
+   </div>
+   <div class="butterfly" style="top:120px;left:15%;">
+    🦋
+   </div>
+   <div class="butterfly" style="top:200px;right:10%;animation-delay:3s;">
+    🦋
+   </div>
+   <div class="bee" style="top:160px;left:60%;">
+    🐝
+   </div>
+   <div class="bee" style="top:250px;left:25%;animation-delay:2s;">
+    🐝
+   </div><!-- HEADER -->
+   <header style="position:relative;z-index:1;text-align:center;padding:20px 16px 8px;">
+    <h1 id="mainTitle" style="font-size:26px;color:#7b1fa2;text-shadow:1px 1px 0 #fff;margin-bottom:2px;">🌸 VƯỜN HOA CHĂM CHỈ 🌸</h1>
+    <p style="font-size:13px;color:#8e24aa;opacity:0.8;">Chăm chỉ mỗi ngày - Nở hoa mỗi ngày 🌷</p>
+   </header><!-- TOP 10 BANNER -->
+   <div class="top-banner" id="topBanner" style="position:relative;z-index:1;">
+    <h2 style="font-size:18px;text-align:center;color:#e65100;margin-bottom:8px;">🏆 TUYÊN DƯƠNG TOP 10 🏆</h2>
+    <div id="topList" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"></div>
+    <div style="text-align:center;margin-top:10px;">
+     <button class="btn-primary" id="btnCert" onclick="showCertModal()" style="font-size:13px;padding:7px 14px;"> 📜 Xuất giấy chứng nhận </button>
+    </div>
+   </div><!-- STUDENT GRID -->
+   <div style="position:relative;z-index:1;padding:8px 12px;">
+    <div id="studentGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;"></div>
+   </div><!-- TEACHER BUTTON -->
+   <div style="text-align:center;padding:16px;position:relative;z-index:1;">
+    <button class="btn-secondary" onclick="showTeacherLogin()">🧑‍🏫 Dành cho giáo viên</button>
+   </div><!-- Bottom flowers decoration -->
+   <div style="text-align:center;padding:8px;font-size:22px;opacity:0.5;position:relative;z-index:0;">
+    🌻🌼🌸🌺🌷🌹🌻🌼🌸🌺🌷🌹
+   </div>
+  </div><!-- MUSIC TOGGLE --> <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🔇</button> <!-- TOAST -->
+  <div class="toast-msg" id="toastMsg"></div><!-- MODAL CONTAINER -->
+  <div id="modalContainer"></div>
+  <script>
+// ====== FIREBASE INIT ======
+const firebaseConfig = {
+  apiKey: "AIzaSyC5Drk8n8QEfyPBIMgs4y6__d743FhvBM4",
+  authDomain: "vuonhoa-c7aa5.firebaseapp.com",
+  databaseURL: "https://vuonhoa-c7aa5-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "vuonhoa-c7aa5",
+  storageBucket: "vuonhoa-c7aa5.firebasestorage.app",
+  messagingSenderId: "642002101235",
+  appId: "1:642002101235:web:d55e82a70c885213362886",
+  measurementId: "G-XDXDZSK2ZD"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ====== STATE ======
+let students = [];
+let allRecords = [];
+let musicPlaying = false;
+let currentStudentId = null;
+
+// Default 35 students
+const defaultStudents = [
+  {id:1,name:"Minh Anh",gender:"F"},{id:2,name:"Gia Bảo",gender:"M"},{id:3,name:"Thùy Linh",gender:"F"},
+  {id:4,name:"Đức Huy",gender:"M"},{id:5,name:"Ngọc Trâm",gender:"F"},{id:6,name:"Quang Minh",gender:"M"},
+  {id:7,name:"Hà My",gender:"F"},{id:8,name:"Tuấn Kiệt",gender:"M"},{id:9,name:"Bảo Ngọc",gender:"F"},
+  {id:10,name:"Hoàng Nam",gender:"M"},{id:11,name:"Phương Anh",gender:"F"},{id:12,name:"Nhật Minh",gender:"M"},
+  {id:13,name:"Khánh Huyền",gender:"F"},{id:14,name:"Thành Đạt",gender:"M"},{id:15,name:"Mai Linh",gender:"F"},
+  {id:16,name:"Văn Hùng",gender:"M"},{id:17,name:"Thanh Thảo",gender:"F"},{id:18,name:"Hải Đăng",gender:"M"},
+  {id:19,name:"Yến Nhi",gender:"F"},{id:20,name:"Trung Kiên",gender:"M"},{id:21,name:"Lan Anh",gender:"F"},
+  {id:22,name:"Đình Phúc",gender:"M"},{id:23,name:"Ngọc Ánh",gender:"F"},{id:24,name:"Xuân Bách",gender:"M"},
+  {id:25,name:"Diệu Linh",gender:"F"},{id:26,name:"Công Danh",gender:"M"},{id:27,name:"Thu Hà",gender:"F"},
+  {id:28,name:"Minh Trí",gender:"M"},{id:29,name:"Bích Ngọc",gender:"F"},{id:30,name:"Anh Tú",gender:"M"},
+  {id:31,name:"Thảo Vy",gender:"F"},{id:32,name:"Hữu Đức",gender:"M"},{id:33,name:"Kim Ngân",gender:"F"},
+  {id:34,name:"Quốc Huy",gender:"M"},{id:35,name:"Mỹ Duyên",gender:"F"}
+];
+
+// 10 criteria
+const criteriaList = [
+  "Tham gia thảo luận nhóm",
+  "Thực hiện bài tập trên lớp",
+  "Kiểm tra, sửa lỗi bài tập",
+  "Xem lại bài đã học",
+  "Xem bài ngày mai",
+  "Viết sổ tự học",
+  "Đọc sách / truyện",
+  "Chuẩn bị sách vở",
+  "Thực hiện đánh giá hoa",
+  "Làm nhiệm vụ học tập"
+];
+
+// ====== INIT: Load students from Firebase or use defaults ======
+function initStudents() {
+  db.ref("students").on("value", snap => {
+    const val = snap.val();
+    if (val) {
+      students = Object.values(val);
+    } else {
+      // Save defaults to Firebase
+      students = defaultStudents;
+      const obj = {};
+      defaultStudents.forEach(s => obj[s.id] = s);
+      db.ref("students").set(obj);
+    }
+    renderAll();
+  });
+}
+
+// ====== LISTEN DATA (records) ======
+function listenData() {
+  db.ref("records").on("value", snap => {
+    const val = snap.val();
+    allRecords = val ? Object.entries(val).map(([k,v]) => ({...v, _key: k})) : [];
+    renderAll();
+  });
+}
+
+// ====== SAVE DATA ======
+function saveData(data) {
+  return db.ref("records").push(data);
+}
+
+// ====== LOAD DATA (one-time, fallback) ======
+function loadData() {
+  db.ref("records").once("value").then(snap => {
+    const val = snap.val();
+    allRecords = val ? Object.entries(val).map(([k,v]) => ({...v, _key: k})) : [];
+    renderAll();
+  });
+}
+
+// ====== HELPERS ======
+function getFlowerCount(studentId) {
+  return allRecords.filter(r => r.studentId === studentId && r.flower === 1).length;
+}
+
+function getLockedDates(studentId) {
+  return allRecords.filter(r => r.studentId === studentId && r.locked).map(r => r.date);
+}
+
+function isWeekend(dateStr) {
+  const d = new Date(dateStr);
+  return d.getDay() === 0 || d.getDay() === 6;
+}
+
+function isFuture(dateStr) {
+  const today = new Date(); 
+  today.setHours(0,0,0,0);
+  const selectedDate = new Date(dateStr + 'T00:00:00');
+  return selectedDate > today;
+}
+
+function todayStr() {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const date = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${date}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toastMsg');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function closeModal() {
+  document.getElementById('modalContainer').innerHTML = '';
+}
+
+// ====== FLOWER RAIN EFFECT ======
+function flowerRain() {
+  const emojis = ['🌸','🌺','🌷','🌼','💮','✿'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.className = 'flower-particle';
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = Math.random()*100 + '%';
+    el.style.animationDelay = Math.random()*1.5 + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ====== MUSIC ======
+let audioCtx = null;
+function toggleMusic() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    musicPlaying = false;
+  }
+  if (musicPlaying) {
+    musicPlaying = false;
+    document.getElementById('musicBtn').textContent = '🔇';
+    if (window._musicOsc) { window._musicOsc.stop(); window._musicOsc = null; }
+  } else {
+    musicPlaying = true;
+    document.getElementById('musicBtn').textContent = '🔊';
+    playSimpleMusic();
+  }
+}
+
+function playSimpleMusic() {
+  if (!musicPlaying || !audioCtx) return;
+  // Simple pleasant melody using oscillator
+  const notes = [523,587,659,698,784,698,659,587]; // C5 scale
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  gain.gain.value = 0.06;
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  notes.forEach((freq, i) => {
+    osc.frequency.setValueAtTime(freq, now + i * 0.4);
+  });
+  osc.start(now);
+  osc.stop(now + notes.length * 0.4);
+  window._musicOsc = osc;
+  osc.onended = () => {
+    if (musicPlaying) setTimeout(playSimpleMusic, 500);
+  };
+}
+
+function playHappySound() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine'; gain.gain.value = 0.1;
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  [784,988,1175].forEach((f,i) => osc.frequency.setValueAtTime(f, now+i*0.15));
+  osc.start(now); osc.stop(now+0.5);
+}
+
+// ====== RENDER ALL ======
+function renderAll() {
+  renderStudentGrid();
+  renderTop10();
+}
+
+// ====== STUDENT GRID ======
+function renderStudentGrid() {
+  const grid = document.getElementById('studentGrid');
+  const top10Ids = getTop10().map(s => s.id);
+
+  students.forEach(s => {
+    const flowers = getFlowerCount(s.id);
+    let card = grid.querySelector(`[data-sid="${s.id}"]`);
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'student-card';
+      card.dataset.sid = s.id;
+      card.onclick = () => showStudentLogin(s.id);
+      grid.appendChild(card);
+    }
+    const isTop = top10Ids.indexOf(s.id);
+    card.className = 'student-card' + (isTop >= 0 && isTop < 3 ? ' top3' : '');
+    const avatar = s.gender === 'M' ? '👦' : '👧';
+    const avatarClass = s.gender === 'M' ? 'chibi-male' : 'chibi-female';
+    const crown = isTop === 0 ? '👑' : '';
+    card.innerHTML = `
+      <div class="chibi-avatar ${avatarClass}">${avatar}</div>
+      <div style="font-size:12px;font-weight:700;color:#4a148c;line-height:1.2;">${crown}${s.name}</div>
+      <div class="flower-count">🌸 ${flowers}</div>
+    `;
+  });
+
+  // Remove cards for deleted students
+  [...grid.children].forEach(card => {
+    if (!students.find(s => String(s.id) === card.dataset.sid)) card.remove();
+  });
+}
+
+// ====== TOP 10 ======
+function getTop10() {
+  const arr = students.map(s => ({...s, flowers: getFlowerCount(s.id)}));
+  arr.sort((a,b) => b.flowers - a.flowers);
+  return arr.slice(0, 10);
+}
+
+function renderTop10() {
+  const list = document.getElementById('topList');
+  const top = getTop10();
+  list.innerHTML = '';
+  const medals = ['🥇','🥈','🥉'];
+  top.forEach((s, i) => {
+    const medal = i < 3 ? medals[i] : `<span style="color:#6a1b9a;font-weight:800;">#${i+1}</span>`;
+    const el = document.createElement('div');
+    el.style.cssText = 'background:white;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(0,0,0,0.08);';
+    el.innerHTML = `${medal} ${s.name} <span style="color:#e91e63;">🌸${s.flowers}</span>`;
+    list.appendChild(el);
+  });
+
+  // Show cert button only on weekends
+  const today = new Date();
+  const isWknd = today.getDay() === 0 || today.getDay() === 6;
+  document.getElementById('btnCert').style.display = isWknd ? 'inline-block' : 'none';
+}
+
+// ====== STUDENT LOGIN POPUP ======
+function showStudentLogin(sid) {
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  const avatar = s.gender === 'M' ? '👦' : '👧';
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box" style="text-align:center;">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div style="font-size:60px;margin-bottom:8px;">${avatar}</div>
+        <h3 style="color:#7b1fa2;font-size:20px;">${s.name}</h3>
+        <p style="font-size:13px;color:#888;margin-bottom:12px;">Nhập mật khẩu để vào trang cá nhân</p>
+        <input type="password" id="stuPass" placeholder="Nhập mật khẩu..." style="
+          width:100%;padding:10px 14px;border:2px solid #ce93d8;border-radius:14px;
+          font-size:16px;font-family:'Baloo 2',cursive;text-align:center;outline:none;
+        " onkeydown="if(event.key==='Enter')checkStudentPass(${s.id})">
+        <div id="stuPassErr" style="color:#f44336;font-size:12px;min-height:18px;margin-top:4px;"></div>
+        <button class="btn-primary" style="margin-top:8px;width:100%;" onclick="checkStudentPass(${s.id})">
+          🔑 Đăng nhập
+        </button>
+      </div>
+    </div>
+  `;
+  setTimeout(() => document.getElementById('stuPass')?.focus(), 200);
+}
+
+function checkStudentPass(sid) {
+  const input = document.getElementById('stuPass').value;
+  const expected = '5403' + sid;
+  if (input === expected) {
+    currentStudentId = sid;
+    showStudentPage(sid);
+  } else {
+    document.getElementById('stuPassErr').textContent = '❌ Sai mật khẩu, thử lại nhé!';
+  }
+}
+
+// ====== STUDENT PERSONAL PAGE ======
+function showStudentPage(sid) {
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  const avatar = s.gender === 'M' ? '👦' : '👧';
+  const flowers = getFlowerCount(sid);
+  const locked = getLockedDates(sid);
+
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div style="text-align:center;">
+          <div style="font-size:64px;">${avatar}</div>
+          <h3 style="color:#7b1fa2;font-size:22px;">${s.name}</h3>
+          <div style="font-size:16px;color:#e91e63;font-weight:700;">🌸 Tổng hoa: ${flowers}</div>
+        </div>
+        <hr style="border:none;border-top:2px dashed #e1bee7;margin:14px 0;">
+
+        <label style="font-size:14px;font-weight:700;color:#6a1b9a;">📅 Chọn ngày:</label>
+        <input type="date" id="stuDate" max="${todayStr()}" value="${todayStr()}" style="
+          width:100%;padding:8px 12px;border:2px solid #ce93d8;border-radius:12px;
+          font-size:15px;font-family:'Baloo 2',cursive;margin:6px 0 4px;
+        " onchange="onDateChange(${sid})">
+        <div id="dateMsg" style="font-size:12px;color:#888;min-height:16px;"></div>
+
+        <div id="criteriaSection">
+          <h4 style="font-size:15px;color:#6a1b9a;margin:8px 0 6px;">✅ Tiêu chí hôm nay:</h4>
+          ${criteriaList.map((c, i) => `
+            <div class="criteria-item">
+              <input type="checkbox" id="crit${i}" data-idx="${i}">
+              <label for="crit${i}" style="cursor:pointer;flex:1;">${i+1}. ${c}</label>
+            </div>
+          `).join('')}
+          <div style="text-align:center;margin-top:12px;">
+            <span id="critCount" style="font-size:13px;color:#888;">Đã chọn: 0/10</span>
+          </div>
+          <button class="btn-primary" id="btnSave" style="width:100%;margin-top:10px;" onclick="saveDay(${sid})">
+            💾 Lưu ngày
+          </button>
+          <div id="saveMsg" style="text-align:center;font-size:13px;min-height:18px;margin-top:4px;"></div>
+        </div>
+
+        <div id="lockedSection" style="display:none;text-align:center;margin-top:12px;">
+          <div style="font-size:40px;">🔒</div>
+          <p style="color:#f44336;font-weight:700;">Ngày này đã được lưu rồi!</p>
+          <div id="lockedDetail" style="font-size:13px;color:#666;margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Attach checkbox counter
+  criteriaList.forEach((_, i) => {
+    document.getElementById('crit'+i)?.addEventListener('change', updateCritCount);
+  });
+
+  onDateChange(sid);
+}
+
+function updateCritCount() {
+  let count = 0;
+  criteriaList.forEach((_, i) => {
+    if (document.getElementById('crit'+i)?.checked) count++;
+  });
+  const el = document.getElementById('critCount');
+  if (el) {
+    el.textContent = `Đã chọn: ${count}/10`;
+    el.style.color = count >= 8 ? '#4caf50' : '#f44336';
+  }
+}
+
+function onDateChange(sid) {
+  const dateInput = document.getElementById('stuDate');
+  const dateVal = dateInput.value;
+  const msg = document.getElementById('dateMsg');
+  const criteriaEl = document.getElementById('criteriaSection');
+  const lockedEl = document.getElementById('lockedSection');
+
+  // Validate
+  if (isWeekend(dateVal)) {
+    msg.textContent = '⚠️ Không thể chọn Thứ 7 hoặc Chủ nhật!';
+    msg.style.color = '#f44336';
+    criteriaEl.style.display = 'none';
+    lockedEl.style.display = 'none';
+    return;
+  }
+  if (isFuture(dateVal)) {
+    msg.textContent = '⚠️ Không thể chọn ngày tương lai!';
+    msg.style.color = '#f44336';
+    criteriaEl.style.display = 'none';
+    lockedEl.style.display = 'none';
+    return;
+  }
+
+  msg.textContent = '';
+  const locked = getLockedDates(sid);
+  if (locked.includes(dateVal)) {
+    criteriaEl.style.display = 'none';
+    lockedEl.style.display = 'block';
+    // Show detail
+    const rec = allRecords.find(r => r.studentId === sid && r.date === dateVal);
+    if (rec) {
+      const detail = document.getElementById('lockedDetail');
+      const checkedCount = rec.criteria ? rec.criteria.filter(Boolean).length : 0;
+      detail.innerHTML = `Đạt: ${checkedCount}/10 tiêu chí → ${rec.flower ? '🌸 Được hoa!' : '❌ Chưa đạt hoa'}`;
+    }
+  } else {
+    criteriaEl.style.display = 'block';
+    lockedEl.style.display = 'none';
+    // Reset checkboxes
+    criteriaList.forEach((_, i) => {
+      const cb = document.getElementById('crit'+i);
+      if (cb) cb.checked = false;
+    });
+    updateCritCount();
+  }
+}
+
+// ====== SAVE DAY ======
+function saveDay(sid) {
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  const dateVal = document.getElementById('stuDate').value;
+  const btn = document.getElementById('btnSave');
+  const msgEl = document.getElementById('saveMsg');
+
+  if (isWeekend(dateVal) || isFuture(dateVal)) {
+    msgEl.textContent = '❌ Ngày không hợp lệ!';
+    msgEl.style.color = '#f44336';
+    return;
+  }
+  if (getLockedDates(sid).includes(dateVal)) {
+    msgEl.textContent = '🔒 Ngày đã lưu rồi!';
+    msgEl.style.color = '#f44336';
+    return;
+  }
+
+  // Collect criteria
+  const criteria = criteriaList.map((_, i) => document.getElementById('crit'+i)?.checked || false);
+  const checkedCount = criteria.filter(Boolean).length;
+  const flower = checkedCount >= 8 ? 1 : 0;
+
+  const data = {
+    date: dateVal,
+    studentId: sid,
+    name: s.name,
+    gender: s.gender,
+    criteria: criteria,
+    flower: flower,
+    locked: true,
+    timestamp: Date.now()
+  };
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang lưu...';
+
+  saveData(data).then(() => {
+    btn.textContent = '✅ Đã lưu!';
+    msgEl.style.color = '#4caf50';
+    if (flower) {
+      msgEl.textContent = '🎉 Tuyệt vời! Bạn được 1 hoa! 🌸';
+      flowerRain();
+      playHappySound();
+    } else {
+      msgEl.textContent = `Đạt ${checkedCount}/10. Cần 8 tiêu chí để được hoa! 💪`;
+      msgEl.style.color = '#ff9800';
+    }
+    setTimeout(() => {
+      onDateChange(sid);
+      btn.disabled = false;
+      btn.textContent = '💾 Lưu ngày';
+    }, 2000);
+  }).catch(err => {
+    btn.disabled = false;
+    btn.textContent = '💾 Lưu ngày';
+    msgEl.textContent = '❌ Lỗi lưu dữ liệu: ' + err.message;
+    msgEl.style.color = '#f44336';
+  });
+}
+
+// ====== CERTIFICATE MODAL ======
+function showCertModal() {
+  const top = getTop10();
+  let rows = top.map((s,i) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:${i%2===0?'#fff9c4':'#fff3e0'};border-radius:10px;margin-bottom:4px;">
+      <span style="font-weight:700;color:#6a1b9a;">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)} ${s.name}</span>
+      <span style="color:#e91e63;font-weight:700;">🌸 ${s.flowers}</span>
+      <button class="btn-green" style="font-size:11px;padding:4px 10px;" onclick="downloadCert('${s.name}',${s.flowers},${i+1})">📥 Tải</button>
+    </div>
+  `).join('');
+
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <h3 style="text-align:center;color:#e65100;font-size:18px;">📜 Giấy chứng nhận Top 10</h3>
+        <div style="margin-top:10px;">${rows}</div>
+        <canvas id="certCanvas" style="display:none;"></canvas>
+      </div>
+    </div>
+  `;
+}
+
+function downloadCert(name, flowers, rank) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 800; canvas.height = 560;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  const grad = ctx.createLinearGradient(0,0,800,560);
+  grad.addColorStop(0, '#fff9c4'); grad.addColorStop(1, '#f3e5f5');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,800,560);
+
+  // Border
+  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 8;
+  ctx.strokeRect(20,20,760,520);
+  ctx.strokeStyle = '#e91e63'; ctx.lineWidth = 3;
+  ctx.strokeRect(30,30,740,500);
+
+  // Title
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 36px "Baloo 2", cursive, Arial';
+  ctx.fillStyle = '#7b1fa2';
+  ctx.fillText('🌸 GIẤY CHỨNG NHẬN 🌸', 400, 90);
+
+  ctx.font = 'bold 22px Arial';
+  ctx.fillStyle = '#e65100';
+  ctx.fillText('VƯỜN HOA CHĂM CHỈ', 400, 130);
+
+  ctx.font = '18px Arial';
+  ctx.fillStyle = '#333';
+  ctx.fillText('Chứng nhận bạn', 400, 190);
+
+  ctx.font = 'bold 40px Arial';
+  ctx.fillStyle = '#e91e63';
+  ctx.fillText(name, 400, 245);
+
+  ctx.font = '20px Arial';
+  ctx.fillStyle = '#333';
+  ctx.fillText(`Đạt thứ hạng #${rank} với ${flowers} hoa 🌸`, 400, 300);
+  ctx.fillText('trong tháng này.', 400, 335);
+
+  ctx.font = '18px Arial';
+  ctx.fillStyle = '#4caf50';
+  ctx.fillText('Chúc bạn tiếp tục chăm chỉ! 🎉', 400, 390);
+
+  // Decorations
+  ctx.font = '30px Arial';
+  ctx.fillText('🌻🌼🌸🌺🌷🌹', 400, 450);
+
+  const d = new Date();
+  ctx.font = '14px Arial';
+  ctx.fillStyle = '#888';
+  ctx.fillText(`Ngày ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`, 400, 500);
+
+  const link = document.createElement('a');
+  link.download = `chungnhan_${name.replace(/\s/g,'_')}.png`;
+  link.href = canvas.toDataURL();
+  link.click();
+  showToast('📥 Đã tải giấy chứng nhận!');
+}
+
+// ====== TEACHER SECTION ======
+function showTeacherLogin() {
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box" style="text-align:center;">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div style="font-size:50px;margin-bottom:8px;">🧑‍🏫</div>
+        <h3 style="color:#1565c0;font-size:20px;">Đăng nhập Giáo viên</h3>
+        <input type="password" id="teachPass" placeholder="Nhập mật khẩu..." style="
+          width:100%;padding:10px 14px;border:2px solid #64b5f6;border-radius:14px;
+          font-size:16px;font-family:'Baloo 2',cursive;text-align:center;margin-top:12px;
+        " onkeydown="if(event.key==='Enter')checkTeacherPass()">
+        <div id="teachErr" style="color:#f44336;font-size:12px;min-height:18px;margin-top:4px;"></div>
+        <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="checkTeacherPass()">🔑 Đăng nhập</button>
+      </div>
+    </div>
+  `;
+  setTimeout(() => document.getElementById('teachPass')?.focus(), 200);
+}
+
+function checkTeacherPass() {
+  const pass = document.getElementById('teachPass').value;
+  if (pass === 'Chiyeu1nguoi@') {
+    showTeacherPanel();
+  } else {
+    document.getElementById('teachErr').textContent = '❌ Sai mật khẩu!';
+  }
+}
+
+function showTeacherPanel() {
+  const content = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box" style="max-width:520px;">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <h3 style="text-align:center;color:#1565c0;font-size:20px;">🧑‍🏫 Quản lý Giáo viên</h3>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;justify-content:center;" id="teachTabs">
+          <button class="tab-btn active" onclick="showTeachTab('students',this)">📋 HS</button>
+          <button class="tab-btn" onclick="showTeachTab('add',this)">➕ Thêm</button>
+          <button class="tab-btn" onclick="showTeachTab('chart',this)">📊 Biểu đồ</button>
+          <button class="tab-btn" onclick="showTeachTab('incomplete',this)">⚠️ Chưa xong</button>
+          <button class="tab-btn" onclick="showTeachTab('unlock',this)">🔓 Mở khoá</button>
+          <button class="tab-btn" onclick="showTeachTab('export',this)">📥 Xuất</button>
+        </div>
+
+        <div id="teachContent"></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalContainer').innerHTML = content;
+  showTeachTab('students', document.querySelector('.tab-btn.active'));
+}
+
+function showTeachTab(tab, btn) {
+  document.querySelectorAll('#teachTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const el = document.getElementById('teachContent');
+
+  if (tab === 'students') {
+    let rows = students.map(s => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:${s.gender==='M'?'#e3f2fd':'#fce4ec'};border-radius:10px;margin-bottom:4px;font-size:13px;">
+        <span>${s.gender==='M'?'👦':'👧'} <b>${s.id}.</b> ${s.name}</span>
+        <div style="display:flex;gap:4px;">
+          <button class="btn-warn" style="font-size:11px;padding:3px 8px;" onclick="editStudent(${s.id})">✏️</button>
+          <button style="background:#ef5350;color:white;border:none;border-radius:10px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:'Baloo 2',cursive;" onclick="confirmDeleteStudent(${s.id},this)">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+    el.innerHTML = `<div style="max-height:300px;overflow-y:auto;">${rows}</div>
+      <p style="font-size:12px;color:#888;text-align:center;margin-top:8px;">Tổng: ${students.length} học sinh</p>`;
+  }
+
+  else if (tab === 'add') {
+    el.innerHTML = `
+      <div class="teacher-section">
+        <h4 style="color:#1565c0;font-size:15px;margin-bottom:8px;">➕ Thêm học sinh mới</h4>
+        <input id="newName" placeholder="Tên học sinh" style="width:100%;padding:8px 12px;border:2px solid #90caf9;border-radius:12px;font-size:14px;font-family:'Baloo 2',cursive;margin-bottom:6px;">
+        <select id="newGender" style="width:100%;padding:8px 12px;border:2px solid #90caf9;border-radius:12px;font-size:14px;font-family:'Baloo 2',cursive;margin-bottom:8px;">
+          <option value="M">👦 Nam</option>
+          <option value="F">👧 Nữ</option>
+        </select>
+        <button class="btn-secondary" style="width:100%;" onclick="addStudent()">➕ Thêm</button>
+      </div>
+      <div class="teacher-section" style="margin-top:8px;">
+        <h4 style="color:#1565c0;font-size:15px;margin-bottom:8px;">📁 Nhập từ Excel</h4>
+        <p style="font-size:12px;color:#888;margin-bottom:6px;">File Excel cần cột: STT, Tên, Giới tính (M/F)</p>
+        <input type="file" id="excelFile" accept=".xlsx,.xls" style="font-size:13px;margin-bottom:6px;">
+        <button class="btn-green" style="width:100%;" onclick="importExcel()">📥 Nhập danh sách</button>
+      </div>
+    `;
+  }
+
+  else if (tab === 'chart') {
+    el.innerHTML = `<div class="chart-container"><canvas id="teachChart" style="max-width:100%;"></canvas></div>`;
+    setTimeout(renderTeacherChart, 100);
+  }
+
+  else if (tab === 'incomplete') {
+    const today = todayStr();
+    const completedToday = allRecords.filter(r => r.date === today).map(r => r.studentId);
+    const incomplete = students.filter(s => !completedToday.includes(s.id));
+    let rows = incomplete.map(s => `
+      <div style="padding:4px 10px;background:#fff3e0;border-radius:10px;margin-bottom:3px;font-size:13px;">
+        ${s.gender==='M'?'👦':'👧'} ${s.name}
+      </div>
+    `).join('');
+    el.innerHTML = `
+      <h4 style="color:#e65100;font-size:15px;margin-bottom:8px;">⚠️ Chưa hoàn thành hôm nay (${today})</h4>
+      ${incomplete.length ? rows : '<p style="color:#4caf50;text-align:center;">✅ Tất cả đã hoàn thành!</p>'}
+      <p style="font-size:12px;color:#888;text-align:center;margin-top:6px;">${incomplete.length}/${students.length} chưa xong</p>
+    `;
+  }
+
+  else if (tab === 'unlock') {
+    el.innerHTML = `
+      <div class="teacher-section">
+        <h4 style="color:#1565c0;font-size:15px;margin-bottom:8px;">🔓 Mở khoá ngày cho học sinh</h4>
+        <select id="unlockStudent" style="width:100%;padding:8px;border:2px solid #90caf9;border-radius:12px;font-size:14px;font-family:'Baloo 2',cursive;margin-bottom:6px;">
+          ${students.map(s => `<option value="${s.id}">${s.id}. ${s.name}</option>`).join('')}
+        </select>
+        <input type="date" id="unlockDate" max="${todayStr()}" style="width:100%;padding:8px;border:2px solid #90caf9;border-radius:12px;font-size:14px;font-family:'Baloo 2',cursive;margin-bottom:8px;">
+        <button class="btn-warn" style="width:100%;" onclick="unlockDay()">🔓 Mở khoá</button>
+        <div id="unlockMsg" style="font-size:13px;text-align:center;min-height:18px;margin-top:4px;"></div>
+      </div>
+    `;
+  }
+
+  else if (tab === 'export') {
+    el.innerHTML = `
+      <div class="teacher-section" style="text-align:center;">
+        <h4 style="color:#1565c0;font-size:15px;margin-bottom:12px;">📥 Xuất dữ liệu Excel</h4>
+        <button class="btn-green" style="width:100%;margin-bottom:8px;" onclick="exportExcel()">📊 Xuất toàn bộ bản ghi</button>
+        <button class="btn-secondary" style="width:100%;" onclick="exportSummary()">📋 Xuất tổng hợp hoa</button>
+      </div>
+    `;
+  }
+}
+
+// ====== TEACHER FUNCTIONS ======
+
+function editStudent(sid) {
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  document.getElementById('teachContent').innerHTML = `
+    <div class="teacher-section">
+      <h4 style="color:#1565c0;font-size:15px;margin-bottom:8px;">✏️ Sửa học sinh #${s.id}</h4>
+      <input id="editName" value="${s.name}" style="width:100%;padding:8px 12px;border:2px solid #90caf9;border-radius:12px;font-size:14px;font-family:'Baloo 2',cursive;margin-bottom:6px;">
+      <select id="editGender" style="width:100%;padding:8px 12px;border:2px solid #90caf9;border-radius:12px;font-size:14px;font-family:'Baloo 2',cursive;margin-bottom:6px;">
+        <option value="M" ${s.gender==='M'?'selected':''}>👦 Nam</option>
+        <option value="F" ${s.gender==='F'?'selected':''}>👧 Nữ</option>
+      </select>
+      <input id="editPass" placeholder="Mật khẩu mới (để trống = giữ mặc định)" style="width:100%;padding:8px 12px;border:2px solid #90caf9;border-radius:12px;font-size:14px;font-family:'Baloo 2',cursive;margin-bottom:8px;">
+      <button class="btn-secondary" style="width:100%;" onclick="saveEditStudent(${s.id})">💾 Lưu thay đổi</button>
+    </div>
+  `;
+}
+
+function saveEditStudent(sid) {
+  const name = document.getElementById('editName').value.trim();
+  const gender = document.getElementById('editGender').value;
+  const pass = document.getElementById('editPass').value.trim();
+  if (!name) { showToast('❌ Tên không được trống!'); return; }
+  const updates = { name, gender };
+  if (pass) updates.customPass = pass;
+  db.ref("students/"+sid).update(updates).then(() => {
+    showToast('✅ Đã cập nhật!');
+    showTeachTab('students', document.querySelector('#teachTabs .tab-btn'));
+  });
+}
+
+function confirmDeleteStudent(sid, btnEl) {
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  const parent = btnEl.parentElement;
+  parent.innerHTML = `
+    <span style="font-size:11px;color:#f44336;font-weight:700;">Xoá ${s.name}?</span>
+    <button style="background:#4caf50;color:white;border:none;border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer;" onclick="deleteStudent(${sid})">✓</button>
+    <button style="background:#9e9e9e;color:white;border:none;border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer;" onclick="showTeachTab('students',document.querySelector('#teachTabs .tab-btn'))">✕</button>
+  `;
+}
+
+function deleteStudent(sid) {
+  db.ref("students/"+sid).remove().then(() => {
+    showToast('🗑️ Đã xoá học sinh!');
+    showTeachTab('students', document.querySelector('#teachTabs .tab-btn'));
+  });
+}
+
+function addStudent() {
+  const name = document.getElementById('newName').value.trim();
+  const gender = document.getElementById('newGender').value;
+  if (!name) { showToast('❌ Nhập tên!'); return; }
+  const maxId = students.length > 0 ? Math.max(...students.map(s => s.id)) : 0;
+  const newId = maxId + 1;
+  db.ref("students/"+newId).set({ id: newId, name, gender }).then(() => {
+    showToast('✅ Đã thêm ' + name);
+    document.getElementById('newName').value = '';
+    showTeachTab('add', document.querySelectorAll('#teachTabs .tab-btn')[1]);
+  });
+}
+
+function importExcel() {
+  const file = document.getElementById('excelFile')?.files[0];
+  if (!file) { showToast('❌ Chọn file Excel!'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      if (!ws) { showToast('❌ File Excel không hợp lệ!'); return; }
+      
+      const data = XLSX.utils.sheet_to_json(ws, { defval: '', blankrows: false });
+      if (!data || data.length === 0) { showToast('❌ File trống!'); return; }
+      
+      const updates = {};
+      let count = 0;
+      
+      data.forEach((row, i) => {
+        // Find correct column names (case-insensitive, with/without accents)
+        const rowKeys = Object.keys(row);
+        let id, name, gender;
+        
+        // Get ID - look for STT, stt, No., index, etc.
+        const idKey = rowKeys.find(k => /^(stt|stт|no|index|id)$/i.test(k?.toString().trim()));
+        id = idKey ? row[idKey] : (i + 1);
+        
+        // Get Name - look for Tên, ten, Name, etc.
+        const nameKey = rowKeys.find(k => /^(tên|ten|name|họ tên|ho ten)$/i.test(k?.toString().trim()));
+        name = nameKey ? (row[nameKey] || '').toString().trim() : '';
+        
+        // Get Gender - look for Giới tính, gender, etc.
+        const genderKey = rowKeys.find(k => /^(giới tính|gioi tinh|gender|giới|gt)$/i.test(k?.toString().trim()));
+        const gVal = genderKey ? (row[genderKey] || '').toString().trim().toUpperCase() : 'M';
+        gender = gVal.includes('F') || gVal.includes('NỮ') || gVal.includes('NU') || gVal.includes('GIRL') ? 'F' : 'M';
+        
+        if (name) {
+          updates[id] = { id: Number(id) || (i+1), name, gender };
+          count++;
+        }
+      });
+      
+      if (count === 0) { 
+        showToast('❌ Không tìm thấy cột "Tên" trong file Excel!'); 
+        return; 
+      }
+      
+      db.ref("students").set(updates).then(() => {
+        showToast(`✅ Đã nhập ${count} học sinh!`);
+        document.getElementById('excelFile').value = '';
+      }).catch(err => {
+        showToast('❌ Lỗi lưu: ' + err.message);
+      });
+    } catch(err) {
+      showToast('❌ Lỗi đọc file: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function unlockDay() {
+  const sid = Number(document.getElementById('unlockStudent').value);
+  const date = document.getElementById('unlockDate').value;
+  const msg = document.getElementById('unlockMsg');
+  if (!date) { msg.textContent = '❌ Chọn ngày!'; msg.style.color='#f44336'; return; }
+
+  const rec = allRecords.find(r => r.studentId === sid && r.date === date && r.locked);
+  if (!rec) { msg.textContent = '⚠️ Không tìm thấy bản ghi khoá cho ngày này.'; msg.style.color='#ff9800'; return; }
+
+  db.ref("records/"+rec._key).remove().then(() => {
+    msg.textContent = '✅ Đã mở khoá!';
+    msg.style.color = '#4caf50';
+    showToast('🔓 Đã mở khoá ngày ' + date);
+  });
+}
+
+function renderTeacherChart() {
+  const canvas = document.getElementById('teachChart');
+  if (!canvas) return;
+  const top20 = students.map(s => ({...s, flowers: getFlowerCount(s.id)})).sort((a,b)=>b.flowers-a.flowers).slice(0,20);
+  new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: top20.map(s => s.name),
+      datasets: [{
+        label: '🌸 Số hoa',
+        data: top20.map(s => s.flowers),
+        backgroundColor: top20.map((_,i) => i<3 ? '#e91e63' : i<10 ? '#f48fb1' : '#f8bbd0'),
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 10 }, maxRotation: 45 } },
+        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+}
+
+function exportExcel() {
+  const data = allRecords.map(r => ({
+    'Ngày': r.date,
+    'STT': r.studentId,
+    'Tên': r.name,
+    'Giới tính': r.gender === 'M' ? 'Nam' : 'Nữ',
+    'TC1': r.criteria?.[0]?'✓':'',
+    'TC2': r.criteria?.[1]?'✓':'',
+    'TC3': r.criteria?.[2]?'✓':'',
+    'TC4': r.criteria?.[3]?'✓':'',
+    'TC5': r.criteria?.[4]?'✓':'',
+    'TC6': r.criteria?.[5]?'✓':'',
+    'TC7': r.criteria?.[6]?'✓':'',
+    'TC8': r.criteria?.[7]?'✓':'',
+    'TC9': r.criteria?.[8]?'✓':'',
+    'TC10': r.criteria?.[9]?'✓':'',
+    'Hoa': r.flower ? '🌸' : '❌'
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Bản ghi');
+  XLSX.writeFile(wb, 'vuonhoa_records.xlsx');
+  showToast('📥 Đã xuất Excel!');
+}
+
+function exportSummary() {
+  const data = students.map(s => ({
+    'STT': s.id,
+    'Tên': s.name,
+    'Giới tính': s.gender === 'M' ? 'Nam' : 'Nữ',
+    'Tổng hoa': getFlowerCount(s.id)
+  })).sort((a,b) => b['Tổng hoa'] - a['Tổng hoa']);
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Tổng hợp');
+  XLSX.writeFile(wb, 'vuonhoa_tonghop.xlsx');
+  showToast('📥 Đã xuất tổng hợp!');
+}
+
+// ====== ELEMENT SDK ======
+const defaultConfig = {
+  main_title: '🌸 VƯỜN HOA CHĂM CHỈ 🌸',
+  background_color: '#e0f7fa',
+  surface_color: '#ffffff',
+  text_color: '#7b1fa2',
+  primary_action_color: '#e91e63',
+  secondary_action_color: '#42a5f5',
+  font_family: 'Baloo 2',
+  font_size: 14
+};
+
+function applyConfig(config) {
+  const c = {...defaultConfig, ...config};
+  const title = document.getElementById('mainTitle');
+  if (title) title.textContent = c.main_title;
+
+  document.querySelectorAll('.app-bg').forEach(el => {
+    el.style.background = `linear-gradient(180deg, ${c.background_color} 0%, #f3e5f5 40%, #fff9c4 70%, #e8f5e9 100%)`;
+  });
+  document.querySelectorAll('.student-card').forEach(el => {
+    if (!el.classList.contains('top3')) el.style.background = c.surface_color;
+  });
+  document.querySelectorAll('.btn-primary').forEach(el => {
+    el.style.background = `linear-gradient(135deg, ${c.primary_action_color}, ${c.primary_action_color}88)`;
+  });
+  document.querySelectorAll('.btn-secondary').forEach(el => {
+    el.style.background = `linear-gradient(135deg, ${c.secondary_action_color}, ${c.secondary_action_color}88)`;
+  });
+  if (title) title.style.color = c.text_color;
+  document.body.style.fontFamily = `${c.font_family}, cursive, sans-serif`;
+  const baseSize = c.font_size || 14;
+  document.body.style.fontSize = baseSize + 'px';
+}
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => applyConfig(config),
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({background_color:v}); } },
+        { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({surface_color:v}); } },
+        { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({text_color:v}); } },
+        { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: v => { config.primary_action_color = v; window.elementSdk.setConfig({primary_action_color:v}); } },
+        { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: v => { config.secondary_action_color = v; window.elementSdk.setConfig({secondary_action_color:v}); } },
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => config.font_family || defaultConfig.font_family,
+        set: v => { config.font_family = v; window.elementSdk.setConfig({font_family:v}); }
+      },
+      fontSizeable: {
+        get: () => config.font_size || defaultConfig.font_size,
+        set: v => { config.font_size = v; window.elementSdk.setConfig({font_size:v}); }
+      }
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ["main_title", config.main_title || defaultConfig.main_title]
+    ])
+  });
+}
+
+// ====== STARTUP ======
+initStudents();
+listenData();
+
+// Fallback reload every 10 seconds
+setInterval(loadData, 10000);
+
+// First click to enable audio context
+document.addEventListener('click', function firstClick() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  document.removeEventListener('click', firstClick);
+}, { once: true });
+
+// Init Lucide icons
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9def154476d2d4b4',t:'MTc3Mzk1MDYzNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
